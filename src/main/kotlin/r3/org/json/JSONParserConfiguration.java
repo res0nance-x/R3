@@ -1,5 +1,9 @@
 package r3.org.json;
 
+/*
+Public Domain.
+*/
+
 /**
  * Configuration object for the JSON parser. The configuration is immutable.
  */

@@ -1,5 +1,9 @@
 package r3.org.json;
 
+/*
+Public Domain.
+*/
+
 import java.io.IOException;
 import java.io.Writer;
 

@@ -1,5 +1,8 @@
-package r3.upnp;/*
+package r3.upnp;
+
+/*
  * Copyright (C) 2015 Federico Dossena (adolfintel.com).
+ * Modified for R3 (repackaged from com.dosse.upnp into r3.upnp), 2025-2026.
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
