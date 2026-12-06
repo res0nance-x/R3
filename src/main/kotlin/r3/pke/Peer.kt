@@ -1,8 +1,6 @@
 package r3.pke
 
-import r3.encryption.constantTimeEquals
 import r3.hash.fromUBase64
-import r3.hash.hash
 import r3.hash.toUBase64
 import r3.io.Writable
 import r3.io.serialize
@@ -12,75 +10,74 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.IOException
 import java.io.InputStream
-import java.math.BigInteger
-import java.security.MessageDigest
+import java.security.interfaces.ECPublicKey
+import java.security.spec.ECPoint
 
-class SharedKey(val my: BigInteger, val key: ByteArray) {
-	operator fun component1(): BigInteger = my
+class SharedKey(val my: ECPoint, val key: ByteArray) {
+	operator fun component1(): ECPoint = my
 	operator fun component2(): ByteArray = key
 }
 
-class Peer(val dhPublic: BigInteger, val signPublic: BigInteger) : Writable {
+class Peer(val dhPublic: ECPoint, val signPublic: ECPoint) : Writable {
 	init {
-		validateGroupElement(dhPublic)
-		validateGroupElement(signPublic)
+		validateCurvePoint(dhPublic)
+		validateCurvePoint(signPublic)
 	}
 
 	val key: PeerKey = PeerKey(computePeerKeyBytes(dhPublic, signPublic))
+	private val signPublicKey: ECPublicKey by lazy { toEcPublicKey(signPublic) }
 
 	fun verify(arr: ByteArray, sign: Signature): Boolean {
 		return verify(ByteArrayInputStream(arr), sign)
 	}
 
 	fun verify(stream: InputStream, sign: Signature): Boolean {
-		if (sign.h <= BigInteger.ZERO || sign.h.bitLength() > 256) return false
-		if (sign.s < BigInteger.ZERO || sign.s >= subgroupOrder) return false
-
-		val tr = generator.modPow(sign.s, prime)
-			.multiply(signPublic.modPow(sign.h, prime))
-			.mod(prime)
-		val md = MessageDigest.getInstance("SHA-256")
-		md.update("graffiti-v2-schnorr".toByteArray(Charsets.UTF_8))
-		md.update(signPublic.toFixedUnsignedBytes())
-		md.update(tr.toFixedUnsignedBytes())
-		val th = BigInteger(1, hash(md, stream))
-		return constantTimeEquals(sign.h.toFixedUnsignedBytes(32), th.toFixedUnsignedBytes(32))
+		val der = sign.toDerOrNull() ?: return false
+		return try {
+			val verifier = java.security.Signature.getInstance("SHA512withECDSA")
+			verifier.initVerify(signPublicKey)
+			val buf = ByteArray(8192)
+			var read = stream.read(buf)
+			while (read >= 0) {
+				if (read > 0) verifier.update(buf, 0, read)
+				read = stream.read(buf)
+			}
+			verifier.verify(der)
+		} catch (_: Exception) {
+			false
+		}
 	}
 
 	fun createShared(): SharedKey {
-		val y = randomDhExponent()
-		val my = generator.modPow(y, prime)
-		val mxy = dhPublic.modPow(y, prime)
-		val kek = deriveDhSharedKey(mxy, my, dhPublic)
+		val y = randomCurveScalar()
+		val my = scalarMultiplyG(y)
+		val sharedBytes = ecdhSharedSecret(y, dhPublic)
+		val kek = deriveDhSharedKey(sharedBytes, my, dhPublic)
 		return SharedKey(my, kek)
 	}
 
 	override fun write(dos: DataOutputStream) {
-		val dhBytes = dhPublic.toFixedUnsignedBytes()
-		dos.writeShort(dhBytes.size)
-		dos.write(dhBytes)
-		val signBytes = signPublic.toFixedUnsignedBytes()
-		dos.writeShort(signBytes.size)
-		dos.write(signBytes)
+		dos.writeByte(P521_ALGO_ID.toInt())
+		dos.write(encodeCompressedPoint(dhPublic))
+		dos.write(encodeCompressedPoint(signPublic))
 	}
 
 	companion object {
 		fun read(dis: DataInputStream): Peer {
-			val dhLen = dis.readUnsignedShort()
-			if (dhLen != PRIME_BYTES) {
-				throw IOException("Invalid Peer dhPublic length: $dhLen")
+			val algo = dis.readByte()
+			if (algo != P521_ALGO_ID) {
+				throw IOException("Unsupported Peer algorithm version: $algo")
 			}
-			val dhBytes = ByteArray(dhLen)
+			val dhBytes = ByteArray(P521_COMPRESSED_POINT_BYTES)
 			dis.readFully(dhBytes)
-
-			val signLen = dis.readUnsignedShort()
-			if (signLen != PRIME_BYTES) {
-				throw IOException("Invalid Peer signPublic length: $signLen")
-			}
-			val signBytes = ByteArray(signLen)
+			val signBytes = ByteArray(P521_COMPRESSED_POINT_BYTES)
 			dis.readFully(signBytes)
 
-			return Peer(BigInteger(1, dhBytes), BigInteger(1, signBytes))
+			return try {
+				Peer(decodeCompressedPoint(dhBytes), decodeCompressedPoint(signBytes))
+			} catch (e: IllegalArgumentException) {
+				throw IOException("Invalid P-521 Peer point: ${e.message}", e)
+			}
 		}
 
 		fun import(map: Map<String, String>): Peer {

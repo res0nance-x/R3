@@ -14,16 +14,20 @@ import r3.util.srnd
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.math.BigInteger
+import java.security.spec.ECPoint
 import javax.crypto.AEADBadTagException
 
 class PkeSecurityTest {
 
 	@Test
-	fun testGroupGeneratorOrderIsPrimeOrderSubgroup() {
-		assertEquals(BigInteger.TWO, generator)
-		assertTrue(isValidGroupElement(generator))
-		assertEquals(BigInteger.ONE, generator.modPow(subgroupOrder, prime))
-		assertNotEquals(BigInteger.ONE, generator.modPow(BigInteger.ONE, prime))
+	fun testP521GeneratorAndCompressedEncoding() {
+		assertTrue(isValidCurvePoint(p521Generator))
+		assertEquals(1, p521Spec.cofactor)
+		assertEquals(p521Generator, scalarMultiplyG(BigInteger.ONE))
+
+		val encoded = encodeCompressedPoint(p521Generator)
+		assertEquals(P521_COMPRESSED_POINT_BYTES, encoded.size)
+		assertEquals(p521Generator, decodeCompressedPoint(encoded))
 	}
 
 	@Test
@@ -37,27 +41,28 @@ class PkeSecurityTest {
 		assertEquals(id1.signPublic, id2.signPublic)
 		assertNotEquals(id1.dhSecret, id1.signSecret)
 		assertNotEquals(id1.key, id3.key)
+
+		val roundTripId = Identity.read(id1.serialize().toDataInputStream())
+		assertEquals(id1.key, roundTripId.key)
+		assertEquals(id1.dhPublic, roundTripId.dhPublic)
+		assertEquals(id1.signPublic, roundTripId.signPublic)
 	}
 
 	@Test
-	fun testSubgroupValidationRejectsInvalidGroupElements() {
+	fun testCurveValidationRejectsInvalidPoints() {
 		val id = Identity()
 		val validPeer = id.asPeer()
 
-		// Non-residues / small subgroup / out-of-range values
-		// Note: prime mod 8 == 7, so -1 (prime - 1) has order 2 (not in subgroup q),
-		// 0 and 1 are outside [2, p-2], and p-2 or 3 might be quadratic non-residues.
-		val invalidValues = listOf(
-			BigInteger.ZERO,
-			BigInteger.ONE,
-			BigInteger.valueOf(-1),
-			prime.subtract(BigInteger.ONE),
-			prime,
-			prime.add(BigInteger.ONE)
+		val invalidPoints = listOf(
+			ECPoint.POINT_INFINITY,
+			ECPoint(BigInteger.ZERO, BigInteger.ZERO),
+			ECPoint(BigInteger.ONE, BigInteger.TWO),
+			ECPoint(validPeer.dhPublic.affineX, validPeer.dhPublic.affineY.add(BigInteger.ONE).mod(p521Prime)),
+			ECPoint(p521Prime, BigInteger.ZERO)
 		)
 
-		for (bad in invalidValues) {
-			assertFalse(isValidGroupElement(bad), "Value $bad must fail subgroup check")
+		for (bad in invalidPoints) {
+			assertFalse(isValidCurvePoint(bad), "Point $bad must fail curve check")
 			assertThrows(IllegalArgumentException::class.java) {
 				Peer(bad, validPeer.signPublic)
 			}
@@ -69,22 +74,24 @@ class PkeSecurityTest {
 			}
 		}
 
-		// Find a quadratic non-residue in [2, p-2] (order 2q) and verify it is rejected
-		var nonResidue = BigInteger.valueOf(3)
-		while (nonResidue.modPow(subgroupOrder, prime) == BigInteger.ONE) {
-			nonResidue = nonResidue.add(BigInteger.ONE)
-		}
-		assertFalse(isValidGroupElement(nonResidue))
-		assertThrows(IllegalArgumentException::class.java) {
-			Peer(nonResidue, validPeer.signPublic)
-		}
-		assertThrows(IllegalArgumentException::class.java) {
-			id.deriveSharedSecretKey(nonResidue)
+		// Find an x-coordinate whose RHS is not a quadratic residue mod p521Prime
+		var badX = BigInteger.ONE
+		while (true) {
+			val compressed = ByteArray(P521_COMPRESSED_POINT_BYTES)
+			compressed[0] = 0x02
+			val xBytes = badX.toFixedUnsignedBytes(P521_COORDINATE_BYTES)
+			System.arraycopy(xBytes, 0, compressed, 1, P521_COORDINATE_BYTES)
+			try {
+				decodeCompressedPoint(compressed)
+				badX = badX.add(BigInteger.ONE)
+			} catch (_: IllegalArgumentException) {
+				break
+			}
 		}
 	}
 
 	@Test
-	fun testPeerKeyBindsBothDhAndSignPublicKeys() {
+	fun testPeerKeyBindsBothDhAndSignPublicKeysAndWireSizeIsCompact() {
 		val idA = Identity()
 		val idB = Identity()
 		val peerA = idA.asPeer()
@@ -98,31 +105,48 @@ class PkeSecurityTest {
 		assertNotEquals(peerB.key, mixed1.key)
 		assertNotEquals(mixed1.key, mixed2.key)
 
-		// Serialization round-trip
-		val roundTrip = Peer.read(peerA.serialize().toDataInputStream())
+		val serialized = peerA.serialize()
+		assertEquals(1 + P521_COMPRESSED_POINT_BYTES * 2, serialized.size) // 135 bytes
+
+		val roundTrip = Peer.read(serialized.toDataInputStream())
 		assertEquals(peerA.key, roundTrip.key)
 		assertEquals(peerA.dhPublic, roundTrip.dhPublic)
 		assertEquals(peerA.signPublic, roundTrip.signPublic)
 	}
 
 	@Test
-	fun testSignatureVerificationAndBounds() {
+	fun testSignatureVerificationBoundsAndCompactSize() {
 		val id = Identity()
 		val peer = id.asPeer()
 		val msg = "authenticated payload".toByteArray()
 		val sig = id.sign(msg)
 
-		assertTrue(peer.verify(msg, sig))
-		assertFalse(peer.verify("tampered payload".toByteArray(), sig))
-		assertFalse(peer.verify(msg, Signature(BigInteger.ZERO, sig.s)))
-		assertFalse(peer.verify(msg, Signature(BigInteger.valueOf(-5), sig.s)))
-		assertFalse(peer.verify(msg, Signature(sig.h, BigInteger.valueOf(-1))))
-		assertFalse(peer.verify(msg, Signature(sig.h, subgroupOrder)))
-		assertFalse(peer.verify(msg, Signature(sig.h.xor(BigInteger.ONE), sig.s)))
+		assertEquals(P521_SIGNATURE_BYTES, sig.bytes.size)
+		assertEquals(1 + P521_SIGNATURE_BYTES, sig.serialize().size) // 133 bytes
+		val sigRoundTrip = Signature.read(sig.serialize().toDataInputStream())
+		assertEquals(sig, sigRoundTrip)
+
+		assertTrue(peer.verify(msg, sigRoundTrip))
+		assertFalse(peer.verify("tampered payload".toByteArray(), sigRoundTrip))
+
+		// Zero r or s rejected
+		val zeroR = sig.bytes.clone().also { java.util.Arrays.fill(it, 0, P521_COORDINATE_BYTES, 0) }
+		val zeroS = sig.bytes.clone().also { java.util.Arrays.fill(it, P521_COORDINATE_BYTES, P521_SIGNATURE_BYTES, 0) }
+		assertFalse(peer.verify(msg, Signature(zeroR)))
+		assertFalse(peer.verify(msg, Signature(zeroS)))
+
+		// Out-of-range r >= p521Order rejected
+		val orderBytes = p521Order.toFixedUnsignedBytes(P521_COORDINATE_BYTES)
+		val badR = sig.bytes.clone().also { System.arraycopy(orderBytes, 0, it, 0, P521_COORDINATE_BYTES) }
+		assertFalse(peer.verify(msg, Signature(badR)))
+
+		// Bit flip rejected
+		val flipped = sig.bytes.clone().also { it[0] = (it[0].toInt() xor 0x01).toByte() }
+		assertFalse(peer.verify(msg, Signature(flipped)))
 	}
 
 	@Test
-	fun testDhKeyExchangeAndAesGcmRoundTrip() {
+	fun testEcdhKeyExchangeAndAesGcmRoundTrip() {
 		val alice = Identity()
 		val bob = Identity()
 		val bobPeer = bob.asPeer()
@@ -136,7 +160,6 @@ class PkeSecurityTest {
 		val ct = aesGcmEncrypt(senderKey, plaintext, aad)
 		assertArrayEquals(plaintext, aesGcmDecrypt(receiverKey, ct, aad))
 
-		// Tampered ciphertext or AAD must fail
 		val tamperedCt = ct.copyOf()
 		tamperedCt[tamperedCt.size - 1] = (tamperedCt[tamperedCt.size - 1].toInt() xor 1).toByte()
 		assertThrows(AEADBadTagException::class.java) {
@@ -159,28 +182,24 @@ class PkeSecurityTest {
 			Triple(idx.toLong(), idx == 9, enc)
 		}
 
-		// Out-of-order delivery within window succeeds
 		assertArrayEquals("frame-5".toByteArray(), rx.decrypt(5L, false, blocks[5].third))
 		assertArrayEquals("frame-2".toByteArray(), rx.decrypt(2L, false, blocks[2].third))
 		assertArrayEquals("frame-0".toByteArray(), rx.decrypt(0L, false, blocks[0].third))
 		assertArrayEquals("frame-9".toByteArray(), rx.decrypt(9L, true, blocks[9].third))
 
-		// Replay of already-seen frame fails
 		assertThrows(SecurityException::class.java) {
 			rx.decrypt(5L, false, blocks[5].third)
 		}
 
-		// Tampering with ciphertext or AAD (blockId / last) fails
 		val badFrame = blocks[3].third.copyOf()
 		badFrame[badFrame.size - 1] = (badFrame[badFrame.size - 1].toInt() xor 0xFF).toByte()
 		assertThrows(AEADBadTagException::class.java) {
 			rx.decrypt(3L, false, badFrame)
 		}
 		assertThrows(AEADBadTagException::class.java) {
-			rx.decrypt(3L, true, blocks[3].third) // wrong `last` AAD
+			rx.decrypt(3L, true, blocks[3].third)
 		}
 
-		// Advance past 1024-entry window and verify old unreceived frame 1 is rejected
 		for (i in 10..1100) {
 			val enc = tx.encrypt(i.toLong(), false, "m-$i".toByteArray())
 			if (i == 1100) {
@@ -194,7 +213,6 @@ class PkeSecurityTest {
 
 	@Test
 	fun testDeserializationRejectsNegativeAndOversizedCounts() {
-		// Negative ListWritable size
 		val negList = ByteArrayOutputStream().apply {
 			DataOutputStream(this).writeInt(-1)
 		}.toByteArray()
@@ -202,7 +220,6 @@ class PkeSecurityTest {
 			ListWritable.read(negList.toDataInputStream(), { BlockWritable.read(it) })
 		}
 
-		// Oversized ListWritable size
 		val hugeList = ByteArrayOutputStream().apply {
 			DataOutputStream(this).writeInt(200_000)
 		}.toByteArray()
@@ -210,7 +227,6 @@ class PkeSecurityTest {
 			ListWritable.read(hugeList.toDataInputStream(), { BlockWritable.read(it) })
 		}
 
-		// Oversized BlockWritable
 		val hugeBlock = ByteArrayOutputStream().apply {
 			DataOutputStream(this).writeInt(32 * 1024 * 1024)
 		}.toByteArray()
@@ -218,7 +234,6 @@ class PkeSecurityTest {
 			BlockWritable.read(hugeBlock.toDataInputStream())
 		}
 
-		// Negative BigIntegerWritable rejected via unsigned decoding / oversized rejected
 		val hugeBigInt = ByteArrayOutputStream().apply {
 			DataOutputStream(this).writeInt(2048)
 		}.toByteArray()
