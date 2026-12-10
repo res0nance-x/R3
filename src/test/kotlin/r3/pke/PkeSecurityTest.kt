@@ -31,16 +31,22 @@ class PkeSecurityTest {
 	}
 
 	@Test
-	fun testPassphraseIdentityIsDeterministicAndHasDistinctKeys() {
-		val id1 = Identity("correct horse battery staple")
-		val id2 = Identity("correct horse battery staple")
-		val id3 = Identity("different passphrase")
+	fun testSeedIdentityIsDeterministicAndRejectsShortSeeds() {
+		val seedA = ByteArray(32) { i -> (i + 1).toByte() }
+		val seedB = ByteArray(32) { i -> (i + 2).toByte() }
+		val id1 = Identity(seedA)
+		val id2 = Identity(seedA.copyOf())
+		val id3 = Identity(seedB)
 
 		assertEquals(id1.key, id2.key)
 		assertEquals(id1.dhPublic, id2.dhPublic)
 		assertEquals(id1.signPublic, id2.signPublic)
 		assertNotEquals(id1.dhSecret, id1.signSecret)
 		assertNotEquals(id1.key, id3.key)
+
+		assertThrows(IllegalArgumentException::class.java) {
+			Identity(ByteArray(16) { 0x42 })
+		}
 
 		val roundTripId = Identity.read(id1.serialize().toDataInputStream())
 		assertEquals(id1.key, roundTripId.key)
