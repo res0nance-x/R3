@@ -9,8 +9,16 @@ import r3.org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.WebSocket
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionStage
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -134,6 +142,107 @@ class AuthorizationHandlerTest {
 				socket.getInputStream().bufferedReader().readLine()
 			}
 			assertTrue(authWsResponse.contains("101"))
+		} finally {
+			server.stop()
+			tmpDir.deleteRecursively()
+		}
+	}
+
+	@Test
+	fun testApiTokensAndWebSocketListener() {
+		val tmpDir = File(System.getProperty("java.io.tmpdir"), "test-ws-listener-" + System.currentTimeMillis())
+		tmpDir.mkdirs()
+
+		val apiToken = "fixed-extension-token-123"
+		val authHandler = AuthorizationHandler(apiTokens = setOf(apiToken))
+		val hostOriginHandler = HostOriginHandler()
+		val dummyHandler = ContentHandler { header, _ ->
+			if (header.optString("path") == "/test") {
+				BinaryContent("Authorized OK".toByteArray(Charsets.UTF_8), "test.txt", "txt")
+			} else null
+		}
+
+		val openLatch = CountDownLatch(1)
+		val closeLatch = CountDownLatch(1)
+		val serverReceived = CopyOnWriteArrayList<String>()
+
+		val server = WebServer("localhost", 0, tmpDir)
+		server.handlers.add(hostOriginHandler)
+		server.handlers.add(authHandler)
+		server.handlers.add(dummyHandler)
+		server.webSocketListeners.add(object : WebSocketListener {
+			override fun accepts(path: String): Boolean = path == "/api/events"
+
+			override fun onOpen(client: WebSocketClient) {
+				openLatch.countDown()
+				client.sendAsync("{\"event\":\"hello\",\"path\":\"${client.path}\"}")
+			}
+
+			override fun onMessage(client: WebSocketClient, text: String) {
+				serverReceived.add(text)
+				client.sendAsync("{\"event\":\"echo\",\"text\":${JSONObject.quote(text)}}")
+			}
+
+			override fun onClose(client: WebSocketClient) {
+				closeLatch.countDown()
+			}
+		})
+
+		server.start(0, false)
+		val port = server.listeningPort
+
+		try {
+			// 1. Bearer API token works
+			val bearerConn = URI("http://localhost:$port/test").toURL().openConnection() as HttpURLConnection
+			bearerConn.setRequestProperty("Authorization", "Bearer $apiToken")
+			assertEquals(200, bearerConn.responseCode)
+			assertEquals("Authorized OK", bearerConn.inputStream.bufferedReader().readText())
+
+			// 2. X-Auth-Token API token works
+			val headerConn = URI("http://localhost:$port/test").toURL().openConnection() as HttpURLConnection
+			headerConn.setRequestProperty("X-Auth-Token", apiToken)
+			assertEquals(200, headerConn.responseCode)
+
+			// 3. Invalid API token rejected
+			val badConn = URI("http://localhost:$port/test").toURL().openConnection() as HttpURLConnection
+			badConn.setRequestProperty("Authorization", "Bearer wrong-token")
+			assertEquals(401, badConn.responseCode)
+
+			// 4. WebSocket upgrade with Bearer API token on /api/events
+			val clientReceived = CopyOnWriteArrayList<String>()
+			val msgLatch = CountDownLatch(2)
+			val httpClient = HttpClient.newHttpClient()
+			val ws = httpClient.newWebSocketBuilder()
+				.header("Authorization", "Bearer $apiToken")
+				.buildAsync(URI("ws://localhost:$port/api/events?topics=abc"), object : WebSocket.Listener {
+					private val buf = StringBuilder()
+					override fun onText(webSocket: WebSocket, data: CharSequence, last: Boolean): CompletionStage<*> {
+						buf.append(data)
+						if (last) {
+							clientReceived.add(buf.toString())
+							buf.clear()
+							msgLatch.countDown()
+						}
+						webSocket.request(1)
+						return CompletableFuture.completedFuture(null)
+					}
+				})
+				.get(5, TimeUnit.SECONDS)
+
+			assertTrue(openLatch.await(5, TimeUnit.SECONDS))
+			// Broadcast to webSocketList must NOT reach /api/events listener clients
+			server.sendToAllWebSockets("{\"event\":\"ui_broadcast_noise\"}")
+
+			ws.sendText("{\"action\":\"ping\"}", true).get(5, TimeUnit.SECONDS)
+			assertTrue(msgLatch.await(5, TimeUnit.SECONDS))
+
+			assertEquals(listOf("{\"action\":\"ping\"}"), serverReceived.toList())
+			assertTrue(clientReceived.any { it.contains("\"event\":\"hello\"") })
+			assertTrue(clientReceived.any { it.contains("\"event\":\"echo\"") })
+			assertFalse(clientReceived.any { it.contains("ui_broadcast_noise") })
+
+			ws.sendClose(WebSocket.NORMAL_CLOSURE, "done").get(5, TimeUnit.SECONDS)
+			assertTrue(closeLatch.await(5, TimeUnit.SECONDS))
 		} finally {
 			server.stop()
 			tmpDir.deleteRecursively()
