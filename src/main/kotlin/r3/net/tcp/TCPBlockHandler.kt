@@ -38,7 +38,16 @@ class TCPBlockHandler(
 		nodeMaps.computeIfAbsent(node) { HashMap() }
 
 	private fun deadStreamsFor(node: TCPNode): MutableSet<Long> =
-		deadStreams.computeIfAbsent(node) { ConcurrentHashMap.newKeySet() }
+		deadStreams.computeIfAbsent(node) {
+			java.util.Collections.synchronizedSet(
+				java.util.Collections.newSetFromMap(
+					object : LinkedHashMap<Long, Boolean>(256, 0.75f, false) {
+						override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Boolean>?): Boolean =
+							size > 200
+					}
+				)
+			)
+		}
 
 	override fun activeStreamsCount(node: TCPNode): Int {
 		val map = nodeMaps[node] ?: return 0
@@ -73,9 +82,6 @@ class TCPBlockHandler(
 				val sd = map.remove(id)
 				if (sd != null) {
 					prunedStreams.add(sd)
-					if (dead.size > 200) {
-						dead.clear()
-					}
 					dead.add(id)
 					log("TCPBlockHandler: pruning stale stream $id")
 				}
@@ -155,11 +161,6 @@ class TCPBlockHandler(
 					node.notifyTransferState()
 					try {
 						streamData.fileStream.close()
-						// Schedule deletion on JVM exit in case the content handler exits the process
-						try {
-							streamData.fileStream.file.deleteOnExit()
-						} catch (_: Exception) {
-						}
 						contentHandler(node, streamData.header, streamData.fileStream.file)
 						if (streamData.fileStream.deleteOnClose) {
 							streamData.fileStream.delete()

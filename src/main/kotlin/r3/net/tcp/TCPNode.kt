@@ -8,6 +8,7 @@ import java.io.*
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.LinkedBlockingDeque
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 open class TCPNode protected constructor(
@@ -37,7 +38,11 @@ open class TCPNode protected constructor(
 		contentHandler: (TCPNode, ByteArray, File?) -> Unit
 	) : this(socket, TCPBlockHandler(tempDir, contentHandler = contentHandler))
 
-	private class OutboundEntry(val block: TCPBlock, val isHandshake: Boolean = false)
+	private class OutboundEntry(
+		val block: TCPBlock,
+		val isHandshake: Boolean = false,
+		val encryptCipher: TransportCipher? = null
+	)
 
 	private val outDeque = LinkedBlockingDeque<OutboundEntry>(100)
 	private val dis = socket?.let { DataInputStream(BufferedInputStream(it.getInputStream(), DEFAULT_COPY_BUFFER_SIZE)) }
@@ -52,8 +57,10 @@ open class TCPNode protected constructor(
 	@Volatile
 	var rxCipher: TransportCipher? = null
 
-	@Volatile
-	protected var closeRequested = false
+	protected val closeRequestedFlag = AtomicBoolean(false)
+	protected var closeRequested: Boolean
+		get() = closeRequestedFlag.get()
+		set(value) { closeRequestedFlag.set(value) }
 
 	/** Timestamp when this TCPNode was created. */
 	val connectedAtMs: Long = System.currentTimeMillis()
@@ -155,13 +162,22 @@ open class TCPNode protected constructor(
 							dos.flush()
 							break
 						}
-						block.write(dos)
+						val wireBlock = if (entry.encryptCipher != null) {
+							TCPBlock(
+								block.id,
+								entry.encryptCipher.encrypt(block.id, block.last, block.data),
+								block.last
+							)
+						} else {
+							block
+						}
+						wireBlock.write(dos)
 						lastWriteMs = System.currentTimeMillis()
 						if (entry.isHandshake) {
 							dos.flush()
 							pendingHandshakeBlocks.decrementAndGet()
 						}
-						batchBytes += block.data.size
+						batchBytes += wireBlock.data.size
 						if (outDeque.isEmpty() || block.last || batchBytes >= 4 * 1024 * 1024) {
 							dos.flush()
 							val elapsedMs = (System.nanoTime() - batchStartTime) / 1_000_000
@@ -285,22 +301,14 @@ open class TCPNode protected constructor(
 
 	private fun enqueueBlock(block: TCPBlock, priority: Boolean, timeoutMs: Long? = null): Boolean {
 		if (isClosed()) return false
-		var preparedEntry: OutboundEntry? = null
+		val entry: OutboundEntry
 		synchronized(txLock) {
 			if (isClosed()) return false
-			val cipher = txCipher
-			val wireBlock = if (cipher != null) {
-				TCPBlock(block.id, cipher.encrypt(block.id, block.last, block.data), block.last)
-			} else {
-				block
-			}
-			val entry = OutboundEntry(wireBlock, isHandshake = false)
+			entry = OutboundEntry(block, isHandshake = false, encryptCipher = txCipher)
 			val usePriority = priority && pendingHandshakeBlocks.get() == 0
 			val offered = if (usePriority) outDeque.offerFirst(entry) else outDeque.offer(entry)
 			if (offered) return true
-			preparedEntry = entry
 		}
-		val entry = preparedEntry!!
 		val deadline = timeoutMs?.let { System.currentTimeMillis() + it }
 		while (!isClosed()) {
 			val wait = if (deadline != null) {
@@ -347,8 +355,7 @@ open class TCPNode protected constructor(
 	}
 
 	override fun close() {
-		if (closeRequested) return
-		closeRequested = true
+		if (!closeRequestedFlag.compareAndSet(false, true)) return
 		val cb = onClose
 		onClose = null
 		try { cb?.invoke() } catch (_: Exception) { }

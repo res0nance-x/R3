@@ -125,35 +125,35 @@ class BridgeTCPNode(
 
 	override fun send(block: TCPBlock) {
 		if (isClosed()) return
-		val wireBlock = synchronized(txLock) {
+		synchronized(txLock) {
 			if (isClosed()) return
 			val cipher = txCipher
-			if (cipher != null) {
+			val wireBlock = if (cipher != null) {
 				TCPBlock(block.id, cipher.encrypt(block.id, block.last, block.data), block.last)
 			} else {
 				block
 			}
+			lastWriteMs = System.currentTimeMillis()
+			carrierNode.send(wrapToPeerBlock(remotePeerKeyBytes, wireBlock, priority = false))
 		}
-		lastWriteMs = System.currentTimeMillis()
-		carrierNode.send(wrapToPeerBlock(remotePeerKeyBytes, wireBlock, priority = false))
 	}
 
 	override fun sendPriority(block: TCPBlock) {
 		if (isClosed()) return
-		val wireBlock = synchronized(txLock) {
+		synchronized(txLock) {
 			if (isClosed()) return
 			val cipher = txCipher
-			if (cipher != null) {
+			val wireBlock = if (cipher != null) {
 				TCPBlock(block.id, cipher.encrypt(block.id, block.last, block.data), block.last)
 			} else {
 				block
 			}
-		}
-		lastWriteMs = System.currentTimeMillis()
-		if (rxCipher != null) {
-			carrierNode.sendPriority(wrapToPeerBlock(remotePeerKeyBytes, wireBlock, priority = true))
-		} else {
-			carrierNode.send(wrapToPeerBlock(remotePeerKeyBytes, wireBlock, priority = false))
+			lastWriteMs = System.currentTimeMillis()
+			if (rxCipher != null) {
+				carrierNode.sendPriority(wrapToPeerBlock(remotePeerKeyBytes, wireBlock, priority = true))
+			} else {
+				carrierNode.send(wrapToPeerBlock(remotePeerKeyBytes, wireBlock, priority = false))
+			}
 		}
 	}
 
@@ -188,8 +188,7 @@ class BridgeTCPNode(
 	 * (used when the remote peer or the bridge itself initiated the close).
 	 */
 	fun closeFromRemote() {
-		if (closeRequested) return
-		closeRequested = true
+		if (!closeRequestedFlag.compareAndSet(false, true)) return
 		val cb = onClose
 		onClose = null
 		try { cb?.invoke() } catch (_: Exception) {}
@@ -197,8 +196,7 @@ class BridgeTCPNode(
 	}
 
 	override fun close() {
-		if (closeRequested) return
-		closeRequested = true
+		if (!closeRequestedFlag.compareAndSet(false, true)) return
 		if (!carrierNode.isClosed()) {
 			try {
 				carrierNode.sendPriority(createCloseToPeerBlock(remotePeerKeyBytes))

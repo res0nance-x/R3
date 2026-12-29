@@ -28,7 +28,16 @@ class SimpleBlockHandler(
 		nodeMaps.computeIfAbsent(node) { HashMap() }
 
 	private fun deadStreamsFor(node: TCPNode): MutableSet<Long> =
-		deadStreams.computeIfAbsent(node) { ConcurrentHashMap.newKeySet() }
+		deadStreams.computeIfAbsent(node) {
+			java.util.Collections.synchronizedSet(
+				java.util.Collections.newSetFromMap(
+					object : LinkedHashMap<Long, Boolean>(256, 0.75f, false) {
+						override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Boolean>?): Boolean =
+							size > 200
+					}
+				)
+			)
+		}
 
 	override fun activeStreamsCount(node: TCPNode): Int {
 		val map = nodeMaps[node] ?: return 0
@@ -47,7 +56,6 @@ class SimpleBlockHandler(
 				if (now - sd.lastWrite > streamTimeoutMs) {
 					iter.remove()
 					prunedAny = true
-					if (dead.size > 200) dead.clear()
 					dead.add(id)
                log("SimpleBlockHandler: pruning stale stream $id")
 				}

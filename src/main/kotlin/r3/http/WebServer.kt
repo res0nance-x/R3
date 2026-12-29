@@ -149,8 +149,18 @@ class ContentWebSocketHandler(
 				}
 			} catch (_: InterruptedException) {
 			} catch (_: IOException) {
+				try {
+					close(WebSocketFrame.CloseCode.AbnormalClosure, "Send failed", false)
+				} catch (_: Exception) {
+				}
+				cleanupOnce()
 			} catch (e: Exception) {
 				log("WebSocket: send loop error - $e")
+				try {
+					close(WebSocketFrame.CloseCode.InternalServerError, "Send loop error", false)
+				} catch (_: Exception) {
+				}
+				cleanupOnce()
 			}
 		}
 	}
