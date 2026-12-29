@@ -51,6 +51,11 @@ class PackViewerTest {
 		assertTrue(bytes.isNotEmpty())
 		val html = bytes.decodeToString()
 		assertTrue(html.contains("""<meta name="graffiti-pack-viewer" content="true">"""))
+		assertTrue(html.contains("SEARCH_MACROS"))
+		assertTrue(html.contains("searchErrorHint"))
+		assertTrue(html.contains("evaluateSearch"))
+		assertTrue(html.contains("markdown-viewer"))
+		assertTrue(html.contains("downloadBtn"))
 
 		val content = PackViewer.loadViewerContent()
 		assertEquals("index.html", content.path)

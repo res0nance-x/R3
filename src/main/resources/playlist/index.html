@@ -454,6 +454,28 @@
 			font-size: 0.72rem;
 		}
 
+		.search-error-hint {
+			display: none;
+			margin-top: 0.4rem;
+			padding: 0.35rem 0.6rem;
+			border-radius: 7px;
+			background: rgba(239, 68, 68, 0.12);
+			border: 1px solid rgba(239, 68, 68, 0.4);
+			font-size: 0.75rem;
+			line-height: 1.35;
+			color: #fca5a5;
+		}
+
+		.search-error-hint.visible {
+			display: block;
+		}
+
+		.search-input.has-error,
+		.search-input.has-error:focus {
+			border-color: #ef4444;
+			box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+		}
+
 		.file-list {
 			flex: 1;
 			overflow-y: auto;
@@ -921,6 +943,135 @@
 			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 		}
 
+		.markdown-viewer-wrap {
+			width: 95%;
+			height: 90%;
+			display: flex;
+			flex-direction: column;
+			background: var(--panel-bg);
+			border: 1px solid var(--border-color);
+			border-radius: 12px;
+			overflow: hidden;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+		}
+
+		.markdown-toolbar {
+			display: flex;
+			justify-content: flex-end;
+			gap: 0.4rem;
+			padding: 0.45rem 0.75rem;
+			border-bottom: 1px solid var(--border-color);
+			background: rgba(0, 0, 0, 0.2);
+			flex-shrink: 0;
+		}
+
+		.markdown-viewer {
+			flex: 1;
+			width: 100%;
+			height: auto;
+			border: none;
+			border-radius: 0;
+			box-shadow: none;
+			font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+			font-size: 0.95rem;
+			line-height: 1.55;
+			white-space: normal;
+			word-break: break-word;
+			padding: 1.15rem 1.35rem;
+		}
+
+		.markdown-viewer.is-raw {
+			font-family: "Fira Code", "Courier New", Courier, monospace;
+			font-size: 0.85rem;
+			white-space: pre-wrap;
+			word-break: break-all;
+		}
+
+		.markdown-viewer .msg-h1 { font-size: 1.5rem; margin: 0.6rem 0 0.35rem; font-weight: 700; }
+		.markdown-viewer .msg-h2 { font-size: 1.28rem; margin: 0.55rem 0 0.3rem; font-weight: 700; }
+		.markdown-viewer .msg-h3 { font-size: 1.12rem; margin: 0.5rem 0 0.25rem; font-weight: 700; }
+		.markdown-viewer .msg-h4 { font-size: 1.02rem; margin: 0.4rem 0 0.2rem; font-weight: 700; }
+		.markdown-viewer .msg-h5 { font-size: 0.94rem; margin: 0.35rem 0 0.15rem; font-weight: 700; opacity: 0.92; }
+		.markdown-viewer .msg-h6 { font-size: 0.88rem; margin: 0.3rem 0 0.15rem; font-weight: 700; opacity: 0.82; }
+		.markdown-viewer .msg-para { margin: 0.7em 0; line-height: 1.55; }
+		.markdown-viewer .msg-para:first-child { margin-top: 0; }
+		.markdown-viewer .msg-para:last-child { margin-bottom: 0; }
+		.markdown-viewer .msg-list { margin: 0.4rem 0 0.4rem 1.4rem; padding: 0; }
+		.markdown-viewer .msg-list-nested { margin-top: 0.2rem; margin-bottom: 0.2rem; }
+		.markdown-viewer .msg-list li { margin-bottom: 0.2rem; line-height: 1.5; }
+		.markdown-viewer .msg-task-item { list-style: none; margin-left: -1.15rem; }
+		.markdown-viewer .msg-task-checkbox { margin-right: 0.45rem; vertical-align: middle; }
+		.markdown-viewer .msg-blockquote {
+			border-left: 3px solid var(--accent);
+			padding: 0.3rem 0.75rem;
+			margin: 0.55rem 0;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 0 6px 6px 0;
+			opacity: 0.95;
+		}
+		.markdown-viewer code {
+			background: rgba(255, 255, 255, 0.1);
+			padding: 0.12rem 0.35rem;
+			border-radius: 4px;
+			font-family: "Fira Code", "Courier New", Courier, monospace;
+			font-size: 0.88em;
+		}
+		.markdown-viewer .msg-code-block {
+			background: rgba(0, 0, 0, 0.42);
+			padding: 0.75rem;
+			border-radius: 8px;
+			overflow-x: auto;
+			margin: 0.6rem 0;
+			white-space: pre;
+			word-break: normal;
+			overflow-wrap: normal;
+		}
+		.markdown-viewer .msg-code-block code {
+			background: none;
+			padding: 0;
+			white-space: pre;
+		}
+		.markdown-viewer .msg-link {
+			color: var(--accent);
+			text-decoration: underline;
+			word-break: break-all;
+		}
+		.markdown-viewer .msg-hr {
+			border: none;
+			border-top: 1px solid var(--border-color);
+			margin: 0.9rem 0;
+		}
+		.markdown-viewer .msg-table-wrap {
+			overflow-x: auto;
+			margin: 0.6rem 0;
+			max-width: 100%;
+		}
+		.markdown-viewer .msg-table {
+			border-collapse: collapse;
+			font-size: 0.92em;
+		}
+		.markdown-viewer .msg-table th,
+		.markdown-viewer .msg-table td {
+			border: 1px solid var(--border-color);
+			padding: 0.35rem 0.65rem;
+			text-align: left;
+		}
+		.markdown-viewer .msg-table th {
+			background: rgba(255, 255, 255, 0.08);
+			font-weight: 600;
+		}
+		.markdown-viewer .msg-md-image {
+			max-width: 100%;
+			height: auto;
+			border-radius: 6px;
+			margin: 0.4rem 0;
+			display: block;
+		}
+		.markdown-viewer .msg-md-image-placeholder {
+			font-style: italic;
+			opacity: 0.75;
+		}
+
 		.info-card {
 			display: flex;
 			flex-direction: column;
@@ -1157,6 +1308,9 @@
 				padding: 5px 8px;
 				font-size: 0.74rem;
 			}
+			.download-btn span {
+				display: none;
+			}
 		}
 	</style>
 </head>
@@ -1223,13 +1377,17 @@
 			<div class="search-row">
 				<div class="search-input-wrap">
 					<svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-					<input type="search" id="searchInput" class="search-input" placeholder="Search (e.g. sparkle .mp3 size>1mb date>2025-01)" autocomplete="off" spellcheck="false">
+					<input type="search" id="searchInput" class="search-input" placeholder="Search (e.g. *.mp3 | *.flac !live size:>1mb)" autocomplete="off" spellcheck="false">
 					<button type="button" class="search-clear-btn" id="searchClearBtn" title="Clear search" aria-label="Clear search">&times;</button>
 				</div>
 				<button type="button" class="search-help-btn" id="searchHelpBtn" title="Filter syntax help" aria-label="Filter syntax help">?</button>
 			</div>
+			<div class="search-error-hint" id="searchErrorHint" role="alert"></div>
 			<div class="search-help-hint" id="searchHelpHint">
-				AND keywords · <code>"quoted phrase"</code> · <code>size&lt;</code> / <code>size&gt;</code> (<code>B</code>, <code>KB</code>, <code>MB</code>, <code>GB</code>) · <code>date&lt;</code> / <code>date&gt;</code> (<code>YYYY-MM-DD</code>, <code>today</code>, <code>7d</code>, <code>24h</code>)
+				Everything syntax: space = AND · <code>|</code> = OR · <code>!</code> = NOT · <code>&lt;...&gt;</code> / <code>(...)</code> grouping · <code>"phrase"</code> · wildcards <code>*</code> <code>?</code><br>
+				Modifiers: <code>path:</code> <code>case:</code> <code>regex:</code> <code>wfn:</code> <code>ww:</code> <code>startwith:</code> <code>endwith:</code><br>
+				Filters: <code>ext:mp3;flac</code> · <code>size:&gt;1mb</code> / <code>size:large</code> / <code>size:1mb..10mb</code> · <code>dm:today</code> / <code>dm:&lt;7d</code> / <code>dm:&gt;2025-01-01</code> · <code>depth:1</code> · <code>len:&gt;14</code> · <code>empty:</code><br>
+				Macros: <code>pic:</code> <code>audio:</code> <code>video:</code> <code>doc:</code> <code>code:</code> <code>zip:</code> <code>exe:</code>
 			</div>
 		</div>
 		<ul id="fileList" class="file-list">
@@ -1277,6 +1435,12 @@
 				<div class="status-info">
 					<span id="counterStatus">0 / 0</span>
 					<span id="timerStatus"></span>
+					<button type="button" class="raw-btn download-btn" id="downloadBtn" title="Download (D)" aria-label="Download">
+						<svg viewBox="0 0 24 24">
+							<path d="M5 20h14v-2H5v2zm7-18v10.17l3.59-3.58L17 10l-5 5-5-5 1.41-1.41L11 12.17V2h1z"/>
+						</svg>
+						<span>Download</span>
+					</button>
 					<button type="button" class="raw-btn" id="rawBtn" title="View Raw (R)">
 						<svg viewBox="0 0 24 24">
 							<path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
@@ -1348,10 +1512,390 @@
 		const ext = (file.path.split('.').pop() || '').toLowerCase();
 		if (['html', 'htm'].includes(ext) || type === 'text/html') return 'html';
 		if (type.startsWith('video/') || ['mp4', 'webm', 'ogv', 'mkv', 'avi', 'mov'].includes(ext)) return 'video';
-		if (type.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'opus'].includes(ext)) return 'audio';
-		if (type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'bmp', 'ico'].includes(ext)) return 'image';
-		if (type.startsWith('text/') || ['json', 'xml', 'csv', 'md', 'txt', 'css', 'js', 'ts', 'kt', 'java', 'py', 'c', 'cpp', 'h', 'sh', 'log', 'yaml', 'yml'].includes(ext)) return 'text';
+		if (type.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'oga', 'flac', 'm4a', 'm4b', 'aac', 'opus', 'weba'].includes(ext)) return 'audio';
+		if (type.startsWith('image/') || ['png', 'apng', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'bmp', 'ico'].includes(ext)) return 'image';
+		if (type.startsWith('text/') || ['json', 'xml', 'csv', 'md', 'markdown', 'txt', 'text', 'css', 'js', 'ts', 'kt', 'java', 'py', 'c', 'cpp', 'h', 'sh', 'log', 'yaml', 'yml'].includes(ext)) return 'text';
 		return 'binary';
+	}
+
+	function isMarkdownFile(file) {
+		const type = (file.type || '').toLowerCase();
+		const ext = (file.path.split('.').pop() || '').toLowerCase();
+		return ['md', 'markdown'].includes(ext) || type.startsWith('text/markdown');
+	}
+
+	function sanitizeUrl(url) {
+		const clean = String(url || '').trim().replace(/&amp;/g, '&');
+		if (/^\s*(javascript|vbscript|data):/i.test(clean)) return '#';
+		if (/^(https?:|mailto:|\/|\.\/|\.\.\/|#|[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+)/i.test(clean)) return clean;
+		if (!/^[a-zA-Z0-9+.-]+:/.test(clean)) return clean;
+		return '#';
+	}
+
+	function resolvePackImagePath(basePath, relPath) {
+		const raw = String(relPath || '').trim().replace(/\\/g, '/');
+		if (!raw) return null;
+		const withoutHashQuery = raw.split(/[?#]/)[0];
+		if (!withoutHashQuery) return null;
+		if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(withoutHashQuery)) return null;
+
+		const baseDirParts = (!withoutHashQuery.startsWith('/') && basePath)
+			? String(basePath).replace(/\\/g, '/').replace(/^\/+/, '').split('/').slice(0, -1)
+			: [];
+
+		const relParts = withoutHashQuery.replace(/^\/+/, '').split('/');
+		const resolved = [...baseDirParts];
+		for (const rawSeg of relParts) {
+			if (!rawSeg || rawSeg === '.') continue;
+			if (rawSeg === '..') {
+				if (resolved.length === 0) return null;
+				resolved.pop();
+			} else {
+				let seg = rawSeg;
+				try {
+					seg = decodeURIComponent(rawSeg);
+				} catch {
+					// keep literal segment if malformed percent-encoding
+				}
+				resolved.push(seg);
+			}
+		}
+		if (resolved.length === 0) return null;
+		return '/' + resolved.map(s => encodeURIComponent(s)).join('/');
+	}
+
+	function inlineFormat(text) {
+		return text
+			.replace(/\*\*\*([^\*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
+			.replace(/(^|[^\w])___([^_]+)___(?=[^\w]|$)/g, '$1<strong><em>$2</em></strong>')
+			.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>')
+			.replace(/(^|[^\w])__([^_]+)__(?=[^\w]|$)/g, '$1<strong>$2</strong>')
+			.replace(/(^|[^\*])\*([^\*]+)\*(?!\*)/g, '$1<em>$2</em>')
+			.replace(/(^|[^\w])_([^_]+)_(?=[^\w]|$)/g, '$1<em>$2</em>')
+			.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+	}
+
+	function splitTableRow(line) {
+		let trimmed = line.trim();
+		if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+		if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+		return trimmed.split('|').map(cell => cell.trim());
+	}
+
+	function parseTableDelimiter(line) {
+		const trimmed = line.trim();
+		if (!trimmed.includes('-')) return null;
+		if (!/^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?$/.test(trimmed)) return null;
+		if (!trimmed.includes('|') && !/^\s*:?-{3,}:?\s*$/.test(trimmed)) return null;
+		const cells = splitTableRow(trimmed);
+		if (cells.length === 0) return null;
+		return cells.map(c => {
+			const left = c.startsWith(':');
+			const right = c.endsWith(':');
+			if (left && right) return 'center';
+			if (right) return 'right';
+			if (left) return 'left';
+			return '';
+		});
+	}
+
+	function isHorizontalRule(line) {
+		return /^(?:(\*\s*){3,}|(-\s*){3,}|(_\s*){3,})$/.test(line.trim());
+	}
+
+	function renderMarkdown(raw, options = {}) {
+		if (!raw) return '';
+		const mode = options.mode || 'pack';
+		const basePath = options.basePath;
+
+		const cleanRaw = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+		const codeBlocks = [];
+		const inlineCodes = [];
+		const escapes = [];
+		const images = [];
+		const rawUrls = [];
+
+		const restoreInline = (html) => html
+			.replace(/@@@IMG_(\d+)@@@/g, (_m, idx) => images[Number(idx)] || '')
+			.replace(/@@@RAWURL_(\d+)@@@/g, (_m, idx) => rawUrls[Number(idx)] || '')
+			.replace(/@@@INLINE_CODE_(\d+)@@@/g, (_m, idx) => inlineCodes[Number(idx)] || '')
+			.replace(/@@@ESC_(\d+)@@@/g, (_m, idx) => escapes[Number(idx)] || '');
+
+		const rawLines = cleanRaw.split('\n');
+		const preprocessedLines = [];
+		let inFence = false;
+		let fenceChar = '';
+		let fenceLen = 0;
+		let fenceIndent = 0;
+		let fenceLang = '';
+		let fenceBuf = [];
+
+		const flushFence = () => {
+			const idx = codeBlocks.length;
+			const langClass = fenceLang ? ` class="language-${escHtml(fenceLang)}"` : '';
+			codeBlocks.push(`<pre class="msg-code-block"><code${langClass}>${escHtml(fenceBuf.join('\n'))}</code></pre>`);
+			preprocessedLines.push('');
+			preprocessedLines.push(`@@@CODE_BLOCK_${idx}@@@`);
+			preprocessedLines.push('');
+			inFence = false;
+			fenceChar = '';
+			fenceLen = 0;
+			fenceIndent = 0;
+			fenceLang = '';
+			fenceBuf = [];
+		};
+
+		for (const line of rawLines) {
+			if (!inFence) {
+				const openMatch = line.match(/^( *)(`{3,}|~{3,})([a-zA-Z0-9_+-]*)[^\n]*$/);
+				if (openMatch) {
+					const rest = line.slice(openMatch[1].length + openMatch[2].length);
+					if (openMatch[2][0] === '`' && rest.includes('`')) {
+						preprocessedLines.push(line);
+						continue;
+					}
+					inFence = true;
+					fenceIndent = openMatch[1].length;
+					fenceChar = openMatch[2][0];
+					fenceLen = openMatch[2].length;
+					fenceLang = openMatch[3] || '';
+					fenceBuf = [];
+					continue;
+				}
+				preprocessedLines.push(line);
+			} else {
+				const closeRegex = new RegExp(`^ *${fenceChar}{${fenceLen},}\\s*$`);
+				if (closeRegex.test(line)) {
+					flushFence();
+				} else {
+					const stripped = fenceIndent > 0 ? line.replace(new RegExp(`^ {0,${fenceIndent}}`), '') : line;
+					fenceBuf.push(stripped);
+				}
+			}
+		}
+		if (inFence) flushFence();
+
+		let text = preprocessedLines.join('\n');
+
+		text = text.replace(/(`+)(?!`)([^\n]+?)(?<!`)\1(?!`)/g, (_m, _ticks, code) => {
+			const idx = inlineCodes.length;
+			inlineCodes.push(`<code>${escHtml(code)}</code>`);
+			return `@@@INLINE_CODE_${idx}@@@`;
+		});
+
+		text = text.replace(/\\([\\`*_{}\[\]()#+\-.!~|>])/g, (_m, ch) => {
+			const idx = escapes.length;
+			escapes.push(escHtml(ch));
+			return `@@@ESC_${idx}@@@`;
+		});
+
+		const imageRegex = /!\[([^\]]*)\]\((?:<([^>\n]+)>|((?:[^\s()]+|\([^\s()]*\))+))(?:\s+"[^"]*")?\)/g;
+		text = text.replace(imageRegex, (_m, alt, angleTarget, rawTarget) => {
+			const idx = images.length;
+			const target = (angleTarget || rawTarget || '').trim();
+			const altTrim = alt.trim();
+
+			if (/^https?:\/\//i.test(target)) {
+				const clean = sanitizeUrl(target);
+				if (clean !== '#' && /^https?:\/\//i.test(clean)) {
+					const escUrl = escHtml(clean);
+					const label = altTrim ? `🖼 ${escHtml(altTrim)}: ${escUrl}` : `🖼 ${escUrl}`;
+					images.push(`<a href="${escUrl}" class="msg-link msg-external-link msg-md-image-link" data-url="${escUrl}" title="Open external image: ${escUrl}" rel="noopener noreferrer">${label}</a>`);
+				} else {
+					images.push(`<span class="msg-md-image-placeholder">[image: ${escHtml(altTrim || target)}]</span>`);
+				}
+				return `@@@IMG_${idx}@@@`;
+			}
+
+			if (mode === 'pack') {
+				const resolved = resolvePackImagePath(basePath, target);
+				if (resolved) {
+					images.push(`<img src="${escHtml(resolved)}" alt="${escHtml(altTrim)}" class="msg-md-image" loading="lazy">`);
+					return `@@@IMG_${idx}@@@`;
+				}
+			}
+
+			images.push(`<span class="msg-md-image-placeholder">[image: ${escHtml(altTrim || target)}]</span>`);
+			return `@@@IMG_${idx}@@@`;
+		});
+
+		const rawUrlRegex = /\bhttps?:\/\/[^\s<>"'\[\]\(\)]+(?:\([^\s<>"'\[\]\(\)]*\)[^\s<>"'\[\]\(\)]*)*[^\s<>"'`.,:;!?\(\)\[\]\{\}]/g;
+		text = text.replace(rawUrlRegex, (url) => {
+			const clean = sanitizeUrl(url);
+			if (clean !== '#' && (clean.startsWith('http://') || clean.startsWith('https://'))) {
+				const idx = rawUrls.length;
+				const esc = escHtml(clean);
+				rawUrls.push(`<a href="${esc}" class="msg-link msg-external-link" data-url="${esc}" title="Open external link: ${esc}" rel="noopener noreferrer">${esc}</a>`);
+				return `@@@RAWURL_${idx}@@@`;
+			}
+			return url;
+		});
+
+		const renderBlocks = (blockLines) => {
+			const result = [];
+			const listStack = [];
+			let bqLines = [];
+			let paraLines = [];
+
+			const closeListsTo = (minCount) => {
+				while (listStack.length > minCount) {
+					const top = listStack.pop();
+					result.push(top.type === 'ul' ? '</li></ul>' : '</li></ol>');
+				}
+			};
+			const flushList = () => closeListsTo(0);
+			const flushBq = () => {
+				if (bqLines.length > 0) {
+					result.push(`<blockquote class="msg-blockquote">${renderBlocks(bqLines).join('')}</blockquote>`);
+					bqLines = [];
+				}
+			};
+			const flushPara = () => {
+				if (paraLines.length > 0) {
+					result.push(restoreInline(`<p class="msg-para">${paraLines.map(l => inlineFormat(escHtml(l))).join('<br>')}</p>`));
+					paraLines = [];
+				}
+			};
+			const flushAll = () => { flushList(); flushBq(); flushPara(); };
+
+			for (let i = 0; i < blockLines.length; i++) {
+				const line = blockLines[i];
+				const trimmed = line.trim();
+
+				const cbMatch = trimmed.match(/^@@@CODE_BLOCK_(\d+)@@@$/);
+				if (cbMatch) {
+					flushAll();
+					result.push(codeBlocks[Number(cbMatch[1])]);
+					continue;
+				}
+				if (trimmed === '') {
+					flushAll();
+					continue;
+				}
+				const bqMatch = line.match(/^\s*>\s?(.*)$/);
+				if (bqMatch) {
+					flushList();
+					flushPara();
+					bqLines.push(bqMatch[1]);
+					continue;
+				} else {
+					flushBq();
+				}
+				if (paraLines.length > 0 && /^(?:=+|-+)$/.test(trimmed)) {
+					const level = trimmed[0] === '=' ? 1 : 2;
+					const headingContent = paraLines.map(l => inlineFormat(escHtml(l))).join('<br>');
+					paraLines = [];
+					result.push(restoreInline(`<h${level} class="msg-h${level}">${headingContent}</h${level}>`));
+					continue;
+				}
+				if (isHorizontalRule(line)) {
+					flushAll();
+					result.push('<hr class="msg-hr">');
+					continue;
+				}
+				if (i + 1 < blockLines.length && line.includes('|')) {
+					const alignments = parseTableDelimiter(blockLines[i + 1]);
+					if (alignments) {
+						flushAll();
+						const headerCells = splitTableRow(line);
+						const colCount = Math.max(headerCells.length, alignments.length);
+						const ths = Array.from({ length: colCount }, (_, colIdx) => {
+							const align = alignments[colIdx] || '';
+							const style = align ? ` style="text-align: ${align};"` : '';
+							return `<th${style}>${inlineFormat(escHtml(headerCells[colIdx] ?? ''))}</th>`;
+						}).join('');
+						let tableHtml = `<div class="msg-table-wrap"><table class="msg-table"><thead><tr>${ths}</tr></thead>`;
+						i += 2;
+						const bodyRows = [];
+						while (i < blockLines.length) {
+							const rowLine = blockLines[i];
+							if (rowLine.trim() === '' || !rowLine.includes('|')) break;
+							const cells = splitTableRow(rowLine);
+							const tds = Array.from({ length: colCount }, (_, colIdx) => {
+								const align = alignments[colIdx] || '';
+								const style = align ? ` style="text-align: ${align};"` : '';
+								return `<td${style}>${inlineFormat(escHtml(cells[colIdx] ?? ''))}</td>`;
+							}).join('');
+							bodyRows.push(`<tr>${tds}</tr>`);
+							i++;
+						}
+						i -= 1;
+						if (bodyRows.length > 0) tableHtml += `<tbody>${bodyRows.join('')}</tbody>`;
+						tableHtml += '</table></div>';
+						result.push(restoreInline(tableHtml));
+						continue;
+					}
+				}
+				const expanded = line.replace(/\t/g, '  ');
+				const listMatch = expanded.match(/^(\s*)([\*\-\+]|\d+\.)\s+(.*)$/);
+				if (listMatch) {
+					flushPara();
+					const indent = listMatch[1].length;
+					const marker = listMatch[2];
+					const currentType = /\d+\./.test(marker) ? 'ol' : 'ul';
+					const startNum = currentType === 'ol' ? parseInt(marker, 10) : 1;
+					let itemText = listMatch[3];
+					let taskClass = '';
+					let checkboxHtml = '';
+
+					if (currentType === 'ul') {
+						const taskMatch = itemText.match(/^\[([ xX])\]\s+(.*)$/);
+						if (taskMatch) {
+							const checked = taskMatch[1].toLowerCase() === 'x';
+							taskClass = ' class="msg-task-item"';
+							checkboxHtml = `<input type="checkbox" class="msg-task-checkbox" disabled${checked ? ' checked' : ''}>`;
+							itemText = taskMatch[2];
+						}
+					}
+
+					if (listStack.length === 0) {
+						const startAttr = (currentType === 'ol' && startNum !== 1) ? ` start="${startNum}"` : '';
+						result.push(`<${currentType} class="msg-list"${startAttr}>`);
+						listStack.push({ indent, type: currentType });
+					} else {
+						let top = listStack[listStack.length - 1];
+						if (indent > top.indent) {
+							const startAttr = (currentType === 'ol' && startNum !== 1) ? ` start="${startNum}"` : '';
+							result.push(`<${currentType} class="msg-list msg-list-nested"${startAttr}>`);
+							listStack.push({ indent, type: currentType });
+						} else {
+							while (listStack.length > 1 && indent < listStack[listStack.length - 1].indent) {
+								const popped = listStack.pop();
+								result.push(popped.type === 'ul' ? '</li></ul>' : '</li></ol>');
+							}
+							top = listStack[listStack.length - 1];
+							if (top.type !== currentType) {
+								const popped = listStack.pop();
+								result.push(popped.type === 'ul' ? '</li></ul>' : '</li></ol>');
+								const startAttr = (currentType === 'ol' && startNum !== 1) ? ` start="${startNum}"` : '';
+								result.push(`<${currentType} class="msg-list"${startAttr}>`);
+								listStack.push({ indent, type: currentType });
+							} else {
+								result.push('</li>');
+							}
+						}
+					}
+
+					result.push(restoreInline(`<li${taskClass}>${checkboxHtml}${inlineFormat(escHtml(itemText))}`));
+					continue;
+				} else {
+					flushList();
+				}
+				const hMatch = line.match(/^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/);
+				if (hMatch) {
+					flushPara();
+					const level = hMatch[1].length;
+					result.push(restoreInline(`<h${level} class="msg-h${level}">${inlineFormat(escHtml(hMatch[2]))}</h${level}>`));
+					continue;
+				}
+				paraLines.push(trimmed);
+			}
+
+			flushAll();
+			return result;
+		};
+
+		return renderBlocks(text.split('\n')).join('');
 	}
 
 	function detectWebsiteEntry(files) {
@@ -1394,79 +1938,140 @@
 		return null;
 	}
 
-	function tokenizeSearch(query) {
+	const SEARCH_MACROS = {
+		pic: new Set(['jpg', 'jpeg', 'png', 'apng', 'gif', 'bmp', 'webp', 'svg', 'ico', 'tif', 'tiff']),
+		image: new Set(['jpg', 'jpeg', 'png', 'apng', 'gif', 'bmp', 'webp', 'svg', 'ico', 'tif', 'tiff']),
+		doc: new Set(['pdf', 'doc', 'docx', 'txt', 'md', 'markdown', 'rtf', 'csv', 'tsv', 'xls', 'xlsx', 'ppt', 'pptx']),
+		audio: new Set(['mp3', 'wav', 'flac', 'ogg', 'oga', 'm4a', 'm4b', 'aac', 'wma', 'opus', 'weba']),
+		video: new Set(['mp4', 'mkv', 'avi', 'mov', 'webm', 'ogv', 'wmv', 'flv']),
+		zip: new Set(['zip', '7z', 'rar', 'tar', 'gz', 'bz2', 'xz', 'jar']),
+		archive: new Set(['zip', '7z', 'rar', 'tar', 'gz', 'bz2', 'xz', 'jar']),
+		exe: new Set(['exe', 'msi', 'bat', 'cmd', 'ps1', 'sh']),
+		code: new Set([
+			'kt', 'kts', 'java', 'ts', 'tsx', 'js', 'jsx', 'py', 'rs', 'go',
+			'c', 'h', 'cpp', 'hpp', 'cs', 'html', 'htm', 'css', 'json', 'xml',
+			'toml', 'yaml', 'yml', 'sql'
+		])
+	};
+
+	const DEFAULT_SEARCH_MODIFIERS = Object.freeze({
+		path: false,
+		caseSensitive: false,
+		regex: false,
+		wholeFilename: false,
+		wholeWord: false,
+		startsWith: false,
+		endsWith: false
+	});
+
+	function escapeRegex(str) {
+		return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	}
+
+	function makeSearchCandidate(file) {
+		const rel = String(file.path || '').replace(/\\/g, '/').replace(/^\/+/, '');
+		const slashIdx = rel.lastIndexOf('/');
+		const name = slashIdx >= 0 ? rel.slice(slashIdx + 1) : rel;
+		const dotIdx = name.lastIndexOf('.');
+		const ext = dotIdx > 0 ? name.slice(dotIdx + 1).toLowerCase() : '';
+		let depth = 0;
+		if (rel.length > 0) {
+			depth = 1;
+			for (let i = 0; i < rel.length; i++) {
+				if (rel[i] === '/') depth++;
+			}
+		}
+		return {
+			file,
+			relativePath: rel,
+			name,
+			ext,
+			depth,
+			sizeBytes: Number(file.length) || 0,
+			lastModifiedMs: Number(file.lastModified) || 0
+		};
+	}
+
+	function tokenizeSearch(input) {
 		const tokens = [];
-		const s = String(query || '').trim();
+		const s = String(input || '');
 		let i = 0;
-		while (i < s.length) {
-			while (i < s.length && /\s/.test(s[i])) i++;
-			if (i >= s.length) break;
-			let cur = '';
-			let quoted = false;
-			let quoteChar = '';
-			while (i < s.length) {
-				const ch = s[i];
-				if (quoteChar) {
-					if (ch === quoteChar) {
-						quoteChar = '';
-						i++;
+		const n = s.length;
+
+		while (i < n) {
+			if (/\s/.test(s[i])) {
+				i++;
+				continue;
+			}
+			const ch = s[i];
+			if (ch === '|') {
+				tokens.push({ type: 'or' });
+				i++;
+			} else if (ch === '!') {
+				tokens.push({ type: 'not' });
+				i++;
+			} else if (ch === '<' || ch === '(') {
+				tokens.push({ type: 'open' });
+				i++;
+			} else if (ch === '>' || ch === ')') {
+				tokens.push({ type: 'close' });
+				i++;
+			} else if (ch === '"' || ch === "'") {
+				const quote = ch;
+				i++;
+				let buf = '';
+				while (i < n && s[i] !== quote) {
+					if (s[i] === '\\' && i + 1 < n && (s[i + 1] === quote || s[i + 1] === '\\')) {
+						buf += s[i + 1];
+						i += 2;
 					} else {
-						cur += ch;
+						buf += s[i];
 						i++;
 					}
-				} else if (ch === '"' || ch === "'") {
-					quoted = true;
-					quoteChar = ch;
-					i++;
-				} else if (/\s/.test(ch)) {
-					break;
-				} else {
-					cur += ch;
+				}
+				if (i >= n) throw new Error('Unclosed quote in search query');
+				i++;
+				tokens.push({ type: 'atom', text: buf, quoted: true });
+			} else {
+				let buf = '';
+				while (i < n) {
+					const c = s[i];
+					if (/\s/.test(c) || c === '|' || c === '<' || c === '>' || c === '(' || c === ')') {
+						if (c === '>' || c === '<') {
+							const lowerBuf = buf.toLowerCase();
+							// Keep > or < after ':' (e.g. size:>1mb, dm:<7d) or legacy size>/date<
+							if (buf.length > 0 && (buf[buf.length - 1] === ':' || lowerBuf === 'size' || lowerBuf === 'date')) {
+								buf += c;
+								i++;
+								continue;
+							}
+						}
+						break;
+					}
+					if ((c === '"' || c === "'") && buf.length > 0 && buf[buf.length - 1] === ':') {
+						const quote = c;
+						i++;
+						while (i < n && s[i] !== quote) {
+							if (s[i] === '\\' && i + 1 < n && (s[i + 1] === quote || s[i + 1] === '\\')) {
+								buf += s[i + 1];
+								i += 2;
+							} else {
+								buf += s[i];
+								i++;
+							}
+						}
+						if (i >= n) throw new Error('Unclosed quote in search query');
+						i++;
+						continue;
+					}
+					buf += c;
 					i++;
 				}
-			}
-			if (cur.length > 0) {
-				tokens.push({ text: cur, quoted });
+				tokens.push({ type: 'atom', text: buf, quoted: false });
 			}
 		}
 
-		const merged = [];
-		for (let idx = 0; idx < tokens.length; idx++) {
-			const tok = tokens[idx];
-			if (!tok.quoted) {
-				const lower = tok.text.toLowerCase();
-				if ((lower === 'size' || lower === 'date') && idx + 1 < tokens.length && !tokens[idx + 1].quoted) {
-					const nextText = tokens[idx + 1].text;
-					if (/^(<=|>=|<|>|=)$/.test(nextText)) {
-						if (idx + 2 < tokens.length) {
-							merged.push({ text: lower + nextText + tokens[idx + 2].text, quoted: false });
-							idx += 2;
-						} else {
-							merged.push({ text: lower + nextText, quoted: false });
-							idx += 1;
-						}
-						continue;
-					}
-					const opValMatch = nextText.match(/^(<=|>=|<|>|=)(.+)$/);
-					if (opValMatch) {
-						merged.push({ text: lower + opValMatch[1] + opValMatch[2], quoted: false });
-						idx += 1;
-						continue;
-					}
-				}
-				if (/^(size|date)(<=|>=|<|>|=)$/i.test(lower)) {
-					if (idx + 1 < tokens.length) {
-						merged.push({ text: lower + tokens[idx + 1].text, quoted: false });
-						idx += 1;
-					} else {
-						merged.push({ text: lower, quoted: false });
-					}
-					continue;
-				}
-			}
-			merged.push(tok);
-		}
-		return merged;
+		return tokens;
 	}
 
 	function parseSizeBytes(rawVal) {
@@ -1483,46 +2088,84 @@
 			t: 1024 * 1024 * 1024 * 1024, tb: 1024 * 1024 * 1024 * 1024, tib: 1024 * 1024 * 1024 * 1024
 		};
 		const mult = multMap[unit];
-		return mult ? num * mult : null;
+		return mult ? Math.trunc(num * mult) : null;
 	}
 
-	function parseDateSpec(rawVal, nowMs = Date.now()) {
+	function splitSearchRange(s, allowDash = true) {
+		const dotsIdx = s.indexOf('..');
+		if (dotsIdx > 0) {
+			return [s.slice(0, dotsIdx), s.slice(dotsIdx + 2)];
+		}
+		if (allowDash) {
+			const dashIdx = s.indexOf('-');
+			if (dashIdx > 0 && dashIdx < s.length - 1) {
+				return [s.slice(0, dashIdx), s.slice(dashIdx + 1)];
+			}
+		}
+		return null;
+	}
+
+	function extractSearchComparison(s) {
+		if (s.startsWith('>=')) return ['>=', s.slice(2)];
+		if (s.startsWith('<=')) return ['<=', s.slice(2)];
+		if (s.startsWith('>')) return ['>', s.slice(1)];
+		if (s.startsWith('<')) return ['<', s.slice(1)];
+		if (s.startsWith('=')) return ['=', s.slice(1)];
+		return ['=', s];
+	}
+
+	function compareNumbers(actual, op, target) {
+		if (op === '>') return actual > target;
+		if (op === '>=') return actual >= target;
+		if (op === '<') return actual < target;
+		if (op === '<=') return actual <= target;
+		return actual === target;
+	}
+
+	function dayStartMs(date) {
+		return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0).getTime();
+	}
+
+	function dayEndMs(date) {
+		return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999).getTime();
+	}
+
+	function subtractDurationMs(nowMs, amount, unit) {
+		const d = new Date(nowMs);
+		if (unit === 'm' || unit === 'min' || unit === 'mins' || unit === 'minute' || unit === 'minutes') {
+			return nowMs - amount * 60 * 1000;
+		}
+		if (unit === 'h' || unit === 'hr' || unit === 'hrs' || unit === 'hour' || unit === 'hours') {
+			return nowMs - amount * 60 * 60 * 1000;
+		}
+		if (unit === 'd' || unit === 'day' || unit === 'days') {
+			return nowMs - amount * 24 * 60 * 60 * 1000;
+		}
+		if (unit === 'w' || unit === 'wk' || unit === 'wks' || unit === 'week' || unit === 'weeks') {
+			return nowMs - amount * 7 * 24 * 60 * 60 * 1000;
+		}
+		if (unit === 'month' || unit === 'months') {
+			d.setMonth(d.getMonth() - Math.trunc(amount));
+			return d.getTime();
+		}
+		if (unit === 'y' || unit === 'yr' || unit === 'yrs' || unit === 'year' || unit === 'years') {
+			d.setFullYear(d.getFullYear() - Math.trunc(amount));
+			return d.getTime();
+		}
+		return nowMs - amount * 24 * 60 * 60 * 1000;
+	}
+
+	function parseIsoDateRange(rawVal) {
 		const v = String(rawVal || '').trim().toLowerCase();
 		if (!v) return null;
-
-		const nowDate = new Date(nowMs);
-		if (v === 'today') {
-			const start = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), 0, 0, 0, 0).getTime();
-			const end = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), 23, 59, 59, 999).getTime();
-			return { start, end };
-		}
-		if (v === 'yesterday') {
-			const start = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - 1, 0, 0, 0, 0).getTime();
-			const end = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - 1, 23, 59, 59, 999).getTime();
-			return { start, end };
-		}
-
-		const relMatch = v.match(/^(\d+(?:\.\d+)?)(m|h|d|w|y)$/);
-		if (relMatch) {
-			const amount = parseFloat(relMatch[1]);
-			if (!isFinite(amount) || amount < 0) return null;
-			const unitMs = {
-				m: 60 * 1000,
-				h: 60 * 60 * 1000,
-				d: 24 * 60 * 60 * 1000,
-				w: 7 * 24 * 60 * 60 * 1000,
-				y: 365 * 24 * 60 * 60 * 1000
-			}[relMatch[2]];
-			const cutoff = nowMs - amount * unitMs;
-			return { start: cutoff, end: cutoff };
-		}
 
 		const yearMatch = v.match(/^(\d{4})$/);
 		if (yearMatch) {
 			const year = parseInt(yearMatch[1], 10);
-			const start = new Date(year, 0, 1, 0, 0, 0, 0).getTime();
-			const end = new Date(year + 1, 0, 1, 0, 0, 0, 0).getTime() - 1;
-			return { start, end };
+			return {
+				start: new Date(year, 0, 1, 0, 0, 0, 0).getTime(),
+				end: new Date(year + 1, 0, 1, 0, 0, 0, 0).getTime() - 1
+			};
 		}
 
 		const ymMatch = v.match(/^(\d{4})[-/](\d{1,2})$/);
@@ -1530,9 +2173,10 @@
 			const year = parseInt(ymMatch[1], 10);
 			const month = parseInt(ymMatch[2], 10);
 			if (month < 1 || month > 12) return null;
-			const start = new Date(year, month - 1, 1, 0, 0, 0, 0).getTime();
-			const end = new Date(year, month, 1, 0, 0, 0, 0).getTime() - 1;
-			return { start, end };
+			return {
+				start: new Date(year, month - 1, 1, 0, 0, 0, 0).getTime(),
+				end: new Date(year, month, 1, 0, 0, 0, 0).getTime() - 1
+			};
 		}
 
 		const ymdMatch = v.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[t_](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
@@ -1567,78 +2211,418 @@
 		return null;
 	}
 
-	function parseSearchQuery(query, nowMs = Date.now()) {
-		const tokens = tokenizeSearch(query);
-		const keywords = [];
-		const sizePredicates = [];
-		const datePredicates = [];
+	function parseDateSpec(rawVal, nowMs = Date.now()) {
+		const v = String(rawVal || '').trim().toLowerCase();
+		if (!v) return null;
 
-		for (const tok of tokens) {
-			if (!tok.quoted) {
-				const sizeMatch = tok.text.match(/^size(<=|>=|<|>|=)(.*)$/i);
-				if (sizeMatch) {
-					const bytes = parseSizeBytes(sizeMatch[2]);
-					if (bytes !== null) {
-						sizePredicates.push({ op: sizeMatch[1], value: bytes });
-					}
-					continue;
-				}
-				const dateMatch = tok.text.match(/^date(<=|>=|<|>|=)(.*)$/i);
-				if (dateMatch) {
-					const range = parseDateSpec(dateMatch[2], nowMs);
-					if (range !== null) {
-						datePredicates.push({ op: dateMatch[1], start: range.start, end: range.end });
-					}
-					continue;
-				}
-			}
-			keywords.push(tok.text.toLowerCase());
+		const nowDate = new Date(nowMs);
+		if (v === 'today') return { start: dayStartMs(nowDate), end: dayEndMs(nowDate) };
+		if (v === 'yesterday') {
+			const d = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() - 1);
+			return { start: dayStartMs(d), end: dayEndMs(d) };
 		}
 
-		return { keywords, sizePredicates, datePredicates };
+		const relMatch = v.match(/^(\d+(?:\.\d+)?)(m|h|d|w|y)$/);
+		if (relMatch) {
+			const amount = parseFloat(relMatch[1]);
+			if (!isFinite(amount) || amount < 0) return null;
+			const cutoff = subtractDurationMs(nowMs, amount, relMatch[2]);
+			return { start: cutoff, end: cutoff };
+		}
+
+		return parseIsoDateRange(v);
+	}
+
+	function buildTermPredicate(term, mods) {
+		const usePath = mods.path || (!mods.regex && (term.includes('/') || term.includes('\\')));
+		const normalizedTerm = (usePath && !mods.regex) ? term.replace(/\\/g, '/') : term;
+
+		if (mods.regex) {
+			let regex;
+			try {
+				regex = new RegExp(normalizedTerm, mods.caseSensitive ? '' : 'i');
+			} catch (e) {
+				throw new Error(`Invalid regex '${normalizedTerm}': ${e.message}`);
+			}
+			return (cand) => regex.test(usePath ? cand.relativePath : cand.name);
+		}
+
+		if (
+			!mods.wholeFilename &&
+			!mods.wholeWord &&
+			!mods.startsWith &&
+			!mods.endsWith &&
+			(normalizedTerm.includes('*') || normalizedTerm.includes('?'))
+		) {
+			let pat = '^';
+			for (let i = 0; i < normalizedTerm.length; i++) {
+				const ch = normalizedTerm[i];
+				if (ch === '*') pat += '.*';
+				else if (ch === '?') pat += '.';
+				else pat += escapeRegex(ch);
+			}
+			pat += '$';
+			const regex = new RegExp(pat, mods.caseSensitive ? '' : 'i');
+			return (cand) => regex.test(usePath ? cand.relativePath : cand.name);
+		}
+
+		if (mods.wholeWord) {
+			const wordRegex = new RegExp(`\\b${escapeRegex(normalizedTerm)}\\b`, mods.caseSensitive ? '' : 'i');
+			return (cand) => wordRegex.test(usePath ? cand.relativePath : cand.name);
+		}
+
+		const needle = mods.caseSensitive ? normalizedTerm : normalizedTerm.toLowerCase();
+		return (cand) => {
+			const rawTarget = usePath ? cand.relativePath : cand.name;
+			const target = mods.caseSensitive ? rawTarget : rawTarget.toLowerCase();
+			if (mods.wholeFilename) return target === needle;
+			if (mods.startsWith) return target.startsWith(needle);
+			if (mods.endsWith) return target.endsWith(needle);
+			return target.includes(needle);
+		};
+	}
+
+	function buildExtPredicate(raw) {
+		const exts = new Set(
+			String(raw || '')
+				.split(';')
+				.map(e => e.trim().replace(/^\.+/, '').toLowerCase())
+				.filter(e => e.length > 0)
+		);
+		if (exts.size === 0) {
+			throw new Error("Expected extension list after 'ext:' (e.g. ext:jpg;png)");
+		}
+		return (cand) => exts.has(cand.ext);
+	}
+
+	function buildSizePredicate(raw) {
+		const s = String(raw || '').trim().toLowerCase();
+		if (!s) throw new Error("Expected size value after 'size:'");
+		const namedRanges = {
+			empty: [0, 0],
+			tiny: [0, 10 * 1024],
+			small: [10 * 1024, 100 * 1024],
+			medium: [100 * 1024, 1024 * 1024],
+			large: [1024 * 1024, 16 * 1024 * 1024],
+			huge: [16 * 1024 * 1024, 128 * 1024 * 1024]
+		};
+		if (Object.prototype.hasOwnProperty.call(namedRanges, s)) {
+			const [low, high] = namedRanges[s];
+			return (cand) => cand.sizeBytes >= low && cand.sizeBytes <= high;
+		}
+		if (s === 'gigantic') {
+			return (cand) => cand.sizeBytes > 128 * 1024 * 1024;
+		}
+
+		const rangeParts = splitSearchRange(s);
+		if (rangeParts) {
+			const low = parseSizeBytes(rangeParts[0]);
+			const high = parseSizeBytes(rangeParts[1]);
+			if (low === null || high === null) {
+				throw new Error(`Invalid size range '${raw}'`);
+			}
+			return (cand) => cand.sizeBytes >= low && cand.sizeBytes <= high;
+		}
+
+		const [op, numStr] = extractSearchComparison(s);
+		const target = parseSizeBytes(numStr);
+		if (target === null) {
+			throw new Error(`Invalid size value '${raw}'`);
+		}
+		return (cand) => compareNumbers(cand.sizeBytes, op, target);
+	}
+
+	function buildIntFilterPredicate(raw, extractor) {
+		const s = String(raw || '').trim();
+		if (!s) throw new Error('Expected number or range');
+		const rangeParts = splitSearchRange(s);
+		if (rangeParts) {
+			if (!/^-?\d+$/.test(rangeParts[0].trim()) || !/^-?\d+$/.test(rangeParts[1].trim())) {
+				throw new Error(`Invalid integer range '${raw}'`);
+			}
+			const low = parseInt(rangeParts[0], 10);
+			const high = parseInt(rangeParts[1], 10);
+			return (cand) => {
+				const v = extractor(cand);
+				return v >= low && v <= high;
+			};
+		}
+		const [op, numStr] = extractSearchComparison(s);
+		if (!/^-?\d+$/.test(numStr.trim())) {
+			throw new Error(`Invalid integer '${numStr}'`);
+		}
+		const target = parseInt(numStr, 10);
+		return (cand) => compareNumbers(extractor(cand), op, target);
+	}
+
+	function buildDateModifiedPredicate(raw, nowMs) {
+		const s = String(raw || '').trim().toLowerCase();
+		if (!s) throw new Error("Expected date after 'dm:'");
+		const today = new Date(nowMs);
+		today.setHours(0, 0, 0, 0);
+
+		let namedBounds = null;
+		if (s === 'today') {
+			namedBounds = [dayStartMs(today), dayEndMs(today)];
+		} else if (s === 'yesterday') {
+			const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+			namedBounds = [dayStartMs(d), dayEndMs(d)];
+		} else if (s === 'thisweek') {
+			const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
+			namedBounds = [dayStartMs(start), dayEndMs(today)];
+		} else if (s === 'lastweek') {
+			const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() - 1);
+			const start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 6);
+			namedBounds = [dayStartMs(start), dayEndMs(end)];
+		} else if (s === 'thismonth') {
+			const start = new Date(today.getFullYear(), today.getMonth(), 1);
+			namedBounds = [dayStartMs(start), dayEndMs(today)];
+		} else if (s === 'lastmonth') {
+			const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+			const end = new Date(today.getFullYear(), today.getMonth(), 0);
+			namedBounds = [dayStartMs(start), dayEndMs(end)];
+		} else if (s === 'thisyear') {
+			const start = new Date(today.getFullYear(), 0, 1);
+			namedBounds = [dayStartMs(start), dayEndMs(today)];
+		} else if (s === 'lastyear') {
+			const start = new Date(today.getFullYear() - 1, 0, 1);
+			const end = new Date(today.getFullYear() - 1, 11, 31);
+			namedBounds = [dayStartMs(start), dayEndMs(end)];
+		}
+		if (namedBounds) {
+			const [low, high] = namedBounds;
+			return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= low && cand.lastModifiedMs <= high;
+		}
+
+		// Relative duration: last24hours, last7days, last2weeks, last30mins
+		const lastMatch = s.match(/^last(\d+)(min|mins|minute|minutes|hour|hours|hr|hrs|day|days|week|weeks|month|months|year|years)$/);
+		if (lastMatch) {
+			const amount = parseInt(lastMatch[1], 10);
+			const cutoff = subtractDurationMs(nowMs, amount, lastMatch[2]);
+			return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= cutoff;
+		}
+
+		// Relative comparison shorthand: <7d, >30d, <=24h (age < 7d => modified >= now - 7d)
+		const relMatch = s.match(/^(<=|>=|<|>|=)?(\d+)\s*(m|min|mins|h|hr|hrs|d|day|days|w|wk|wks|y|yr|yrs)$/);
+		if (relMatch) {
+			const op = relMatch[1] || '<=';
+			const amount = parseInt(relMatch[2], 10);
+			const cutoff = subtractDurationMs(nowMs, amount, relMatch[3]);
+			if (op === '<' || op === '<=') {
+				return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= cutoff;
+			}
+			if (op === '>' || op === '>=') {
+				return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs < cutoff;
+			}
+			return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= cutoff;
+		}
+
+		// ISO date range: 2026-01-01..2026-12-31
+		const rangeParts = splitSearchRange(s, false);
+		if (rangeParts) {
+			const r1 = parseIsoDateRange(rangeParts[0]);
+			const r2 = parseIsoDateRange(rangeParts[1]);
+			if (!r1 || !r2) {
+				throw new Error(`Invalid date range '${raw}'`);
+			}
+			return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= r1.start && cand.lastModifiedMs <= r2.end;
+		}
+
+		const [op, dateStr] = extractSearchComparison(s);
+		const range = parseIsoDateRange(dateStr);
+		if (!range) {
+			throw new Error(`Invalid date '${dateStr}' (expected YYYY-MM-DD or keyword like today)`);
+		}
+		if (op === '>') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs > range.end;
+		if (op === '>=') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= range.start;
+		if (op === '<') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs < range.start;
+		if (op === '<=') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs <= range.end;
+		return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= range.start && cand.lastModifiedMs <= range.end;
+	}
+
+	function buildLegacyDatePredicate(op, raw, nowMs) {
+		const range = parseDateSpec(raw, nowMs);
+		if (!range) throw new Error(`Invalid date '${raw}'`);
+		if (op === '<') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs < range.start;
+		if (op === '<=') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs <= range.end;
+		if (op === '>') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs > range.end;
+		if (op === '>=') return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= range.start;
+		return (cand) => cand.lastModifiedMs > 0 && cand.lastModifiedMs >= range.start && cand.lastModifiedMs <= range.end;
+	}
+
+	function parseSearchQuery(query, nowMs = Date.now()) {
+		const tokens = tokenizeSearch(query);
+		if (tokens.length === 0) return () => true;
+		let pos = 0;
+
+		const hasMore = () => pos < tokens.length;
+		const peek = () => (pos < tokens.length ? tokens[pos] : null);
+
+		const parseModifierTarget = (mods) => {
+			if (!hasMore() || peek().type === 'close') {
+				throw new Error('Expected search term after modifier');
+			}
+			return parseUnaryExpr(mods);
+		};
+
+		const parseAtom = (tok, initialMods) => {
+			if (tok.quoted) {
+				return buildTermPredicate(tok.text, initialMods);
+			}
+
+			// Legacy shorthand without colon: size>1mb, date<2025-01-01
+			const legacySizeMatch = tok.text.match(/^size(<=|>=|<|>|=)(.+)$/i);
+			if (legacySizeMatch) {
+				return buildSizePredicate(legacySizeMatch[1] + legacySizeMatch[2]);
+			}
+			const legacyDateMatch = tok.text.match(/^date(<=|>=|<|>|=)(.+)$/i);
+			if (legacyDateMatch) {
+				return buildLegacyDatePredicate(legacyDateMatch[1], legacyDateMatch[2], nowMs);
+			}
+
+			let mods = initialMods;
+			let rest = tok.text;
+
+			while (true) {
+				const colonIdx = rest.indexOf(':');
+				if (colonIdx <= 0) break;
+				const prefix = rest.slice(0, colonIdx).toLowerCase();
+				const after = rest.slice(colonIdx + 1);
+
+				if (prefix === 'path') {
+					mods = { ...mods, path: true };
+					if (!after) return parseModifierTarget(mods);
+					rest = after;
+				} else if (prefix === 'case') {
+					mods = { ...mods, caseSensitive: true };
+					if (!after) return parseModifierTarget(mods);
+					rest = after;
+				} else if (prefix === 'regex') {
+					mods = { ...mods, regex: true };
+					if (!after) return parseModifierTarget(mods);
+					rest = after;
+				} else if (prefix === 'wfn' || prefix === 'exact') {
+					mods = { ...mods, wholeFilename: true };
+					if (!after) return parseModifierTarget(mods);
+					rest = after;
+				} else if (prefix === 'ww' || prefix === 'wholeword') {
+					mods = { ...mods, wholeWord: true };
+					if (!after) return parseModifierTarget(mods);
+					rest = after;
+				} else if (prefix === 'startwith') {
+					mods = { ...mods, startsWith: true };
+					if (!after) return parseModifierTarget(mods);
+					rest = after;
+				} else if (prefix === 'endwith') {
+					mods = { ...mods, endsWith: true };
+					if (!after) return parseModifierTarget(mods);
+					rest = after;
+				} else if (prefix === 'file' || prefix === 'files') {
+					if (!after) return () => true;
+					return buildTermPredicate(after, mods);
+				} else if (prefix === 'folder' || prefix === 'dir' || prefix === 'folders' || prefix === 'dirs') {
+					return () => false;
+				} else if (prefix === 'ext') {
+					return buildExtPredicate(after);
+				} else if (prefix === 'size') {
+					return buildSizePredicate(after);
+				} else if (prefix === 'dm' || prefix === 'datemodified') {
+					return buildDateModifiedPredicate(after, nowMs);
+				} else if (prefix === 'depth' || prefix === 'parents') {
+					return buildIntFilterPredicate(after, (cand) => cand.depth);
+				} else if (prefix === 'len') {
+					return buildIntFilterPredicate(after, (cand) => cand.name.length);
+				} else if (prefix === 'empty') {
+					return (cand) => cand.sizeBytes === 0;
+				} else if (prefix === 'content') {
+					throw new Error("'content:' filter is not supported for pack search");
+				} else if (Object.prototype.hasOwnProperty.call(SEARCH_MACROS, prefix)) {
+					const exts = SEARCH_MACROS[prefix];
+					const extPred = (cand) => exts.has(cand.ext);
+					if (!after) return extPred;
+					const termPred = buildTermPredicate(after, mods);
+					return (cand) => extPred(cand) && termPred(cand);
+				} else {
+					break;
+				}
+			}
+
+			return buildTermPredicate(rest, mods);
+		};
+
+		const parseUnaryExpr = (mods) => {
+			const tok = peek();
+			if (!tok) throw new Error('Unexpected end of search query');
+			if (tok.type === 'not') {
+				pos++;
+				const inner = parseUnaryExpr(mods);
+				return (cand) => !inner(cand);
+			}
+			if (tok.type === 'open') {
+				pos++;
+				const inner = parseAndExpr();
+				if (!peek() || peek().type !== 'close') {
+					throw new Error("Unclosed '<' or '(' group in search query");
+				}
+				pos++;
+				return inner;
+			}
+			if (tok.type === 'atom') {
+				pos++;
+				return parseAtom(tok, mods);
+			}
+			throw new Error(`Unexpected '${tok.type === 'or' ? '|' : ')'}' in search query`);
+		};
+
+		const parseOrExpr = () => {
+			const branches = [parseUnaryExpr(DEFAULT_SEARCH_MODIFIERS)];
+			while (hasMore() && peek().type === 'or') {
+				pos++;
+				if (!hasMore() || peek().type === 'close') {
+					throw new Error("Expected search term after '|'");
+				}
+				branches.push(parseUnaryExpr(DEFAULT_SEARCH_MODIFIERS));
+			}
+			if (branches.length === 1) return branches[0];
+			return (cand) => branches.some(fn => fn(cand));
+		};
+
+		const parseAndExpr = () => {
+			const factors = [];
+			while (hasMore() && peek().type !== 'close') {
+				factors.push(parseOrExpr());
+			}
+			if (factors.length === 0) return () => true;
+			if (factors.length === 1) return factors[0];
+			return (cand) => factors.every(fn => fn(cand));
+		};
+
+		const predicate = parseAndExpr();
+		if (hasMore()) {
+			const t = peek();
+			throw new Error(`Unexpected '${t.type === 'close' ? '>' : t.text || t.type}' in search query`);
+		}
+		return predicate;
+	}
+
+	function evaluateSearch(files, query, nowMs = Date.now()) {
+		if (!String(query || '').trim()) {
+			return { files: [...files], error: null };
+		}
+		let predicate;
+		try {
+			predicate = parseSearchQuery(query, nowMs);
+		} catch (e) {
+			return { files: [], error: e && e.message ? e.message : 'Invalid search query' };
+		}
+		return {
+			files: files.filter(file => predicate(makeSearchCandidate(file))),
+			error: null
+		};
 	}
 
 	function filterFiles(files, query, nowMs = Date.now()) {
-		const parsed = parseSearchQuery(query, nowMs);
-		if (
-			parsed.keywords.length === 0 &&
-			parsed.sizePredicates.length === 0 &&
-			parsed.datePredicates.length === 0
-		) {
-			return [...files];
-		}
-
-		return files.filter(file => {
-			const lowerPath = String(file.path || '').toLowerCase();
-			for (const kw of parsed.keywords) {
-				if (!lowerPath.includes(kw)) return false;
-			}
-
-			if (parsed.sizePredicates.length > 0) {
-				const len = Number(file.length) || 0;
-				for (const pred of parsed.sizePredicates) {
-					if (pred.op === '<' && !(len < pred.value)) return false;
-					if (pred.op === '<=' && !(len <= pred.value)) return false;
-					if (pred.op === '>' && !(len > pred.value)) return false;
-					if (pred.op === '>=' && !(len >= pred.value)) return false;
-					if (pred.op === '=' && !(len === pred.value)) return false;
-				}
-			}
-
-			if (parsed.datePredicates.length > 0) {
-				const ts = Number(file.lastModified) || 0;
-				if (ts <= 0) return false;
-				for (const pred of parsed.datePredicates) {
-					if (pred.op === '<' && !(ts < pred.start)) return false;
-					if (pred.op === '<=' && !(ts <= pred.end)) return false;
-					if (pred.op === '>' && !(ts > pred.end)) return false;
-					if (pred.op === '>=' && !(ts >= pred.start)) return false;
-					if (pred.op === '=' && !(ts >= pred.start && ts <= pred.end)) return false;
-				}
-			}
-
-			return true;
-		});
+		return evaluateSearch(files, query, nowMs).files;
 	}
 
 	function saveSessionState() {
@@ -1693,11 +2677,26 @@
 	function renderDirectoryList() {
 		const listContainer = document.getElementById('fileList');
 		const searchInput = document.getElementById('searchInput');
+		const errorHint = document.getElementById('searchErrorHint');
 		const countBadge = document.getElementById('dirCountBadge');
 		const query = searchInput ? searchInput.value : '';
 
 		updateSearchClearButton();
-		filteredFiles = filterFiles(allFiles, query);
+		const searchResult = evaluateSearch(allFiles, query);
+		filteredFiles = searchResult.files;
+
+		if (errorHint) {
+			if (searchResult.error) {
+				errorHint.textContent = searchResult.error;
+				errorHint.classList.add('visible');
+			} else {
+				errorHint.textContent = '';
+				errorHint.classList.remove('visible');
+			}
+		}
+		if (searchInput) {
+			searchInput.classList.toggle('has-error', Boolean(searchResult.error));
+		}
 
 		if (countBadge) {
 			if (query.trim().length > 0) {
@@ -1717,7 +2716,7 @@
 		if (filteredFiles.length === 0) {
 			const emptyLi = document.createElement('li');
 			emptyLi.className = 'empty-filter-state';
-			emptyLi.innerHTML = '<span>No files match your filter.</span>';
+			emptyLi.innerHTML = `<span>${escHtml(searchResult.error || 'No files match your filter.')}</span>`;
 			const clearBtn = document.createElement('button');
 			clearBtn.type = 'button';
 			clearBtn.className = 'header-btn primary';
@@ -2104,6 +3103,8 @@
 		document.getElementById('counterStatus').textContent = `${currentIndex + 1} / ${slideshowFiles.length}`;
 		const rawBtn = document.getElementById('rawBtn');
 		if (rawBtn) rawBtn.title = `View Raw: ${file.path} (R)`;
+		const downloadBtn = document.getElementById('downloadBtn');
+		if (downloadBtn) downloadBtn.title = `Download: ${file.path} (D)`;
 
 		const stage = document.getElementById('stage');
 		stage.innerHTML = '';
@@ -2165,15 +3166,58 @@
 				break;
 			}
 			case 'text': {
-				const viewer = document.createElement('pre');
-				viewer.className = 'text-viewer';
-				viewer.textContent = 'Loading...';
-				stage.appendChild(viewer);
-				fetch(fileUrl).then(res => res.text()).then(text => {
-					viewer.textContent = text;
-				}).catch(err => {
-					viewer.textContent = 'Error: ' + err;
-				});
+				if (isMarkdownFile(file)) {
+					const wrap = document.createElement('div');
+					wrap.className = 'markdown-viewer-wrap';
+					const toolbar = document.createElement('div');
+					toolbar.className = 'markdown-toolbar';
+					const toggleBtn = document.createElement('button');
+					toggleBtn.type = 'button';
+					toggleBtn.className = 'header-btn';
+					toggleBtn.textContent = 'Raw';
+					toolbar.appendChild(toggleBtn);
+					const viewer = document.createElement('div');
+					viewer.className = 'text-viewer markdown-viewer';
+					viewer.textContent = 'Loading...';
+					wrap.appendChild(toolbar);
+					wrap.appendChild(viewer);
+					stage.appendChild(wrap);
+
+					let rawText = '';
+					let showRaw = false;
+					const applyRender = () => {
+						if (showRaw) {
+							viewer.classList.add('is-raw');
+							viewer.textContent = rawText;
+							toggleBtn.textContent = 'Preview';
+						} else {
+							viewer.classList.remove('is-raw');
+							viewer.innerHTML = renderMarkdown(rawText, { mode: 'pack', basePath: file.path });
+							toggleBtn.textContent = 'Raw';
+						}
+					};
+					toggleBtn.addEventListener('click', () => {
+						showRaw = !showRaw;
+						applyRender();
+					});
+					fetch(fileUrl).then(res => res.text()).then(text => {
+						rawText = text;
+						applyRender();
+					}).catch(err => {
+						viewer.classList.add('is-raw');
+						viewer.textContent = 'Error: ' + err;
+					});
+				} else {
+					const viewer = document.createElement('pre');
+					viewer.className = 'text-viewer';
+					viewer.textContent = 'Loading...';
+					stage.appendChild(viewer);
+					fetch(fileUrl).then(res => res.text()).then(text => {
+						viewer.textContent = text;
+					}).catch(err => {
+						viewer.textContent = 'Error: ' + err;
+					});
+				}
 				if (isAutoPlay) startStaticTimer(HOLD_DURATION);
 				break;
 			}
@@ -2241,6 +3285,17 @@
 		lastViewedPath = file.path;
 		saveSessionState();
 		window.location.href = encodePathSegments(file.path);
+	}
+
+	function downloadCurrentItem() {
+		if (slideshowFiles.length === 0 || !slideshowFiles[currentIndex]) return;
+		const file = slideshowFiles[currentIndex];
+		const a = document.createElement('a');
+		a.href = encodePathSegments(file.path);
+		a.download = file.path.split('/').pop() || 'download';
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
 	}
 
 	function onHostPause() {
@@ -2319,6 +3374,9 @@
 		} else if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey) {
 			e.preventDefault();
 			viewRawCurrentItem();
+		} else if (e.code === 'KeyD' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+			e.preventDefault();
+			downloadCurrentItem();
 		} else if (e.code === 'Escape') {
 			e.preventDefault();
 			goBackToDirectory();
@@ -2335,6 +3393,7 @@
 	document.getElementById('autoPlayToggle').onchange = onAutoPlayToggled;
 	document.getElementById('nextBtn').onclick = nextItem;
 	document.getElementById('prevBtn').onclick = prevItem;
+	document.getElementById('downloadBtn').onclick = downloadCurrentItem;
 	document.getElementById('rawBtn').onclick = viewRawCurrentItem;
 
 	document.getElementById('searchInput').addEventListener('input', () => {
